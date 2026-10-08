@@ -11,9 +11,9 @@ class Cogumelos:
         cogumelo3 = os.path.join(BASE_DIR, "assets", "itens", "itens_ambientacao", "cogumelo3.png")
 
         self.cogumelos = [
-            pygame.transform.scale_by(pygame.image.load(cogumelo1).convert_alpha(), 0.10),
-            pygame.transform.scale_by(pygame.image.load(cogumelo2).convert_alpha(), 0.10),
-            pygame.transform.scale_by(pygame.image.load(cogumelo3).convert_alpha(), 0.10),
+            pygame.transform.scale_by(pygame.image.load(cogumelo1).convert_alpha(), 0.06),
+            pygame.transform.scale_by(pygame.image.load(cogumelo2).convert_alpha(), 0.06),
+            pygame.transform.scale_by(pygame.image.load(cogumelo3).convert_alpha(), 0.06),
         ]
 
         self.posicoes = [(x, y, random.choice(self.cogumelos)) for x, y in posicoes]

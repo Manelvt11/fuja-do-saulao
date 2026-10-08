@@ -11,6 +11,7 @@ class ZumbiIA(InimigoIA):
     def mudar_estado(self, novo_estado):
         if self.inimigo.estado != novo_estado:
             print(f"zumbi: {self.inimigo.estado.name} -> {novo_estado.name}")
+            self.inimigo.estado = novo_estado
 
     def atualizar(self, jogador, mapa):
         if self.cooldown_ataque > 0:
@@ -21,7 +22,7 @@ class ZumbiIA(InimigoIA):
         if self.inimigo.estado == EstadoZumbi.ATACANDO:
             self.tempo_ataque += 1
 
-            if self.tempo_ataque >= 20:
+            if self.tempo_ataque >= 24:
                 jogador.receber_dano()
                 self.tempo_ataque = 0
                 self.cooldown_ataque = 90

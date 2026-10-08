@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="32" height="32" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="278">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="32" height="32" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="301">
  <layer id="1" name="mapa" width="32" height="32">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -258,8 +258,23 @@
   <object id="271" name="fenda" type="fenda" x="125.333" y="175.333" width="10" height="10"/>
  </objectgroup>
  <objectgroup id="8" name="cogumelo" class="cogumelo">
-  <object id="273" name="cogumelo1" type="cogumelo" x="501.5" y="686" width="11.5" height="11"/>
-  <object id="275" name="cogumelo2" type="cogumelo" x="367.5" y="682.5" width="12" height="13"/>
-  <object id="277" name="cogumelo3" type="cogumelo" x="434.5" y="683" width="14" height="12.5"/>
+  <object id="273" name="cogumelo1" type="cogumelo" x="530.5" y="704" width="11.5" height="11"/>
+  <object id="275" name="cogumelo2" type="cogumelo" x="324.5" y="701.5" width="12" height="13"/>
+  <object id="279" name="cogumelo3" type="cogumelo" x="72.5" y="255" width="11.5" height="11.5"/>
+  <object id="280" name="cogumelo2" type="cogumelo" x="96" y="255" width="10" height="11.5"/>
+  <object id="281" name="cogumelo1" type="cogumelo" x="120" y="255" width="11" height="11"/>
+  <object id="282" name="cogumelo2" type="cogumelo" x="85.5" y="235" width="9.5" height="7.5"/>
+  <object id="283" name="cogumelo3" type="cogumelo" x="106.5" y="234" width="10.5" height="8.5"/>
+  <object id="286" name="cogumelo1" type="cogumelo" x="453" y="458.5" width="10" height="8"/>
+  <object id="287" name="cogumelo2" type="cogumelo" x="570.5" y="482.5" width="8.5" height="9.5"/>
+  <object id="289" name="cogumelo3" type="cogumelo" x="632.5" y="463.5" width="9.5" height="11.5"/>
+  <object id="290" name="cogumelo1" type="cogumelo" x="780" y="527" width="9.5" height="10"/>
+  <object id="292" name="cogumelo1" type="cogumelo" x="725" y="791.5" width="10.5" height="12"/>
+  <object id="294" name="cogumelo2" type="cogumelo" x="747" y="791.5" width="9.5" height="11"/>
+  <object id="296" name="cogumelo3" type="cogumelo" x="727" y="768" width="10" height="10.5"/>
+  <object id="297" x="746" y="767.5" width="10" height="12.5"/>
+  <object id="298" name="cogumelo2" type="cogumelo" x="928" y="793" width="10.5" height="10"/>
+  <object id="299" name="cogumelo1" type="cogumelo" x="728" y="629.5" width="12" height="12.5"/>
+  <object id="300" name="cogumelo1" type="cogumelo" x="647.5" y="401.5" width="9.5" height="10"/>
  </objectgroup>
 </map>
