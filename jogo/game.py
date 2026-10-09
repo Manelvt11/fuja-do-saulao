@@ -22,6 +22,7 @@ from sistema_menu.tela_estranha import TelaEstranha
 from sistema_personagens.gnomo import Gnomo
 from sistema_ambientacao.cogumelo import Cogumelos
 from sistema_personagens.zumbi import Zumbi
+from sistema_personagens.fogueira_aranha import FogueiraAranha
 
 #tamanho da janela que o jogador vê (viewport), não é mais o tamanho do mapa
 LARGURA_VIEWPORT = 800
@@ -80,6 +81,8 @@ class Game:
         self.gnomo = Gnomo(x_gnomo, y_gnomo)
         x_zumbi, y_zumbi = self.mapa.encontrar_posicao_livre(10, 7)
         self.zumbi = Zumbi(x_zumbi, y_zumbi)
+        x_fogueira, y_fogueira = self.mapa.encontrar_posicao_livre(18, 12)
+        self.fogueira = FogueiraAranha(x_fogueira, y_fogueira)
 
         self.estranhesaulon_ativo = False
         self.ativar_estranhesaulon()
@@ -218,6 +221,7 @@ class Game:
         self.tela_estranha.atualizar(dt)
         self.gnomo.atualizar(self.player, self.mapa)
         self.zumbi.atualizar(self.player, self.mapa)
+        self.fogueira.atualizar(self.player, self.mapa)
 
     def desenhar(self):
         #mundo
@@ -233,7 +237,7 @@ class Game:
         self.fendas_estranheza.desenhar(self.mundo)
         self.cogumelos.desenhar(self.mundo)
 
-        personagens = [self.player, self.saulao, self.gnomo, self.zumbi]
+        personagens = [self.player, self.saulao, self.gnomo, self.zumbi, self.fogueira]
         personagens.sort(key=lambda personagem: personagem.rect.bottom)
         for personagem in personagens:
             personagem.desenhar(self.mundo)
