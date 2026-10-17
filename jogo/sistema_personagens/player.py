@@ -30,9 +30,18 @@ class Benício(Personagem):
         spritesheet_dano = os.path.join(BASE_DIR, "assets", "player", "benicio_dano.png")
         self.spritesheet_dano = pygame.image.load(spritesheet_dano).convert_alpha()
 
+        caminho_pedra = os.path.join(BASE_DIR, "assets", "player", "benicio_pedra.png")
+        self.spritesheet_pedra = pygame.image.load(caminho_pedra).convert_alpha()
+        self.frame_pedra = 0
+        self.tempo_frame_pedra = 0
+        self.duracao_frame_pedra = 8
+
         #vida
         self.vida = 3
         self.cooldown_dano = 0
+
+        self.petrificado = False
+        self.tempo_petrificado = 0
 
         self.inventario = Inventario()
 
@@ -61,6 +70,23 @@ class Benício(Personagem):
     def controlar(self, obstaculos, largura_mapa=800, altura_mapa=600):
         if self.cooldown_dano > 0:
             self.cooldown_dano -= 1
+
+        if self.petrificado:
+            self.tempo_petrificado -= 1
+
+            self.tempo_frame_pedra += 1
+            if self.tempo_frame_pedra >= self.duracao_frame_pedra:
+                self.tempo_frame_pedra = 0
+                if self.frame_pedra < 7:
+                    self.frame_pedra += 1
+
+            if self.tempo_petrificado <= 0:
+                self.petrificado = False
+                self.frame_pedra = 0
+                self.tempo_frame_pedra = 0
+
+            else:
+                return
 
         if self.estado == EstadoBenicio.DANO or self.estado == EstadoBenicio.MORTO:
             return
@@ -150,6 +176,18 @@ class Benício(Personagem):
             self.mudar_estado(EstadoBenicio.PARADO)
 
     def desenhar(self, tela):
+        if self.petrificado:
+            linha = self.direcoes[self.direcao]
+            x_frame = self.frame_pedra * 128
+            y_frame = linha * 210
+            frame = self.spritesheet_pedra.subsurface((x_frame, y_frame, 128, 210))
+            imagem = pygame.transform.scale(frame, (SPRITE_LARGURA, SPRITE_ALTURA))
+            imagem.set_alpha(230)
+            imagem_rect = imagem.get_rect(midbottom=(self.rect.centerx - 5, self.rect.bottom))
+            tela.blit(imagem, imagem_rect)
+            self.desenhar_sombra(tela)
+            return
+
         if self.estado == EstadoBenicio.DANO:
             linha = self.direcoes[self.direcao]
 
