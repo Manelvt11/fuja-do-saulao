@@ -24,6 +24,7 @@ from sistema_ambientacao.cogumelo import Cogumelos
 from sistema_personagens.zumbi import Zumbi
 from sistema_personagens.fogueira_aranha import FogueiraAranha
 from sistema_personagens.morcego_vampiro import MorcegoVampiroGigante
+from sistema_personagens.billy_matanca import BillyMatanca
 
 #tamanho da janela que o jogador vê (viewport), não é mais o tamanho do mapa
 LARGURA_VIEWPORT = 800
@@ -86,6 +87,8 @@ class Game:
         self.fogueira = FogueiraAranha(x_fogueira, y_fogueira)
         x_morcego, y_morcego = self.mapa.encontrar_posicao_livre(18, 12)
         self.morcego = MorcegoVampiroGigante(x_morcego, y_morcego)
+        x_billy, y_billy = self.mapa.encontrar_posicao_livre(16, 18)
+        self.billy = BillyMatanca(x_billy, y_billy, velocidade=0.9)
 
         self.estranhesaulon_ativo = False
         self.ativar_estranhesaulon()
@@ -226,6 +229,7 @@ class Game:
         self.zumbi.atualizar(self.player, self.mapa)
         self.fogueira.atualizar(self.player, self.mapa)
         self.morcego.atualizar(self.player, self.mapa)
+        self.billy.atualizar(self.player, self.mapa)
 
     def desenhar(self):
         #mundo
@@ -241,7 +245,9 @@ class Game:
         self.fendas_estranheza.desenhar(self.mundo)
         self.cogumelos.desenhar(self.mundo)
 
-        personagens = [self.player, self.saulao, self.gnomo, self.zumbi, self.fogueira, self.morcego]
+        self.billy.ia.desenhar_fendas(self.mundo)
+
+        personagens = [self.player, self.saulao, self.gnomo, self.zumbi, self.fogueira, self.morcego, self.billy]
         personagens.sort(key=lambda personagem: personagem.rect.bottom)
         for personagem in personagens:
             personagem.desenhar(self.mundo)
