@@ -27,7 +27,6 @@ class MorcegoIA(InimigoIA):
             self.tempo_ataque += 1
 
             if self.tempo_ataque >= 48:
-                jogador.receber_dano(1.5)
                 jogador.petrificado = True
                 jogador.tempo_petrificado = 180
                 jogador.frame_pedra = 0

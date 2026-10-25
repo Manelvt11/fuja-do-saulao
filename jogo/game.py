@@ -79,19 +79,45 @@ class Game:
         x,y = self.mapa.encontrar_posicao_livre(16, 18)
         self.player = Benício(x,y, 1.3)
         self.saulao = Saulao(200, 200, velocidade=1.0)
-        x_gnomo, y_gnomo = self.mapa.encontrar_posicao_livre(8, 6)
-        self.gnomo = Gnomo(x_gnomo, y_gnomo)
-        x_zumbi, y_zumbi = self.mapa.encontrar_posicao_livre(10, 7)
-        self.zumbi = Zumbi(x_zumbi, y_zumbi)
-        x_fogueira, y_fogueira = self.mapa.encontrar_posicao_livre(18, 12)
-        self.fogueira = FogueiraAranha(x_fogueira, y_fogueira)
+
+        self.gnomos = []
+        for _ in range(3):
+            x, y = self.mapa.encontrar_posicao_livre(8, 6)
+            self.gnomos.append(Gnomo(x, y))
+
+        self.zumbis = []
+        for _ in range(3):
+            x, y = self.mapa.encontrar_posicao_livre(10, 7)
+            self.zumbis.append(Zumbi(x, y))
+
+        self.fogueiras = []
+        for _ in range(2):
+            x, y = self.mapa.encontrar_posicao_livre(18, 12)
+            self.fogueiras.append(FogueiraAranha(x, y))
+
         x_morcego, y_morcego = self.mapa.encontrar_posicao_livre(18, 12)
         self.morcego = MorcegoVampiroGigante(x_morcego, y_morcego)
+
         x_billy, y_billy = self.mapa.encontrar_posicao_livre(16, 18)
         self.billy = BillyMatanca(x_billy, y_billy, velocidade=0.9)
 
+        #ciclo estranhesaulon
         self.estranhesaulon_ativo = False
-        self.ativar_estranhesaulon()
+        self.tempo_ciclo_estranhesaulon = 0
+        self.duracao_normal = 120
+        self.duracao_estranhesaulon = 90
+        self.primeira_fase_normal = True
+
+        #controle da entrada dos inimigos
+        self.tempo_fase_estranhesaulon = 0
+        self.tempo_entrada_zumbis= 20
+        self.tempo_entrada_fogueiras = 40
+        self.tempo_entrada_billy = 60
+        self.zumbis_ativos = False
+        self.fogueiras_ativas = False
+        self.billy_ativo = False
+        self.gnomos_ativos = False
+
         #telas de resultado
         #cena de vitoria
         self.tela_vitoria = TelaVitoria(self.tela, self.clock, self.largura_tela, self.altura_tela)
@@ -199,6 +225,9 @@ class Game:
 
         self.tempo_restante -= dt
 
+        self.atualizar_ciclo_estranhesaulon(dt)
+        self.atualizar_entrada_inimigos(dt)
+
         self.fendas_estranheza.atualizar(dt)
         self.cogumelos.atualizar(dt)
 
@@ -225,11 +254,25 @@ class Game:
         self.saulao.atualizar_animacao(self.player)
         self.saulao.atualizar_flutuacao(dt)
         self.tela_estranha.atualizar(dt)
-        self.gnomo.atualizar(self.player, self.mapa)
-        self.zumbi.atualizar(self.player, self.mapa)
-        self.fogueira.atualizar(self.player, self.mapa)
-        self.morcego.atualizar(self.player, self.mapa)
-        self.billy.atualizar(self.player, self.mapa)
+
+        if self.estranhesaulon_ativo:
+            if self.gnomos_ativos:
+                for gnomo in self.gnomos:
+                    gnomo.atualizar(self.player, self.mapa)
+
+            if self.zumbis_ativos:
+                for zumbi in self.zumbis:
+                    zumbi.atualizar(self.player, self.mapa)
+
+            if self.fogueiras_ativas:
+                for fogueira in self.fogueiras:
+                    fogueira.atualizar(self.player, self.mapa)
+
+            #morcego permanece durante toda a fase
+            self.morcego.atualizar(self.player, self.mapa)
+
+            if self.billy_ativo:
+                self.billy.atualizar(self.player, self.mapa)
 
     def desenhar(self):
         #mundo
@@ -245,14 +288,32 @@ class Game:
         self.fendas_estranheza.desenhar(self.mundo)
         self.cogumelos.desenhar(self.mundo)
 
-        self.billy.ia.desenhar_fendas(self.mundo)
+        personagens = [self.player, self.saulao]
+        if self.estranhesaulon_ativo:
+            if self.gnomos_ativos:
+                personagens.extend(self.gnomos)
 
-        personagens = [self.player, self.saulao, self.gnomo, self.zumbi, self.fogueira, self.morcego, self.billy]
+            if self.zumbis_ativos:
+                personagens.extend(self.zumbis)
+
+            if self.fogueiras_ativas:
+                personagens.extend(self.fogueiras)
+
+            personagens.append(self.morcego)
+
+            if self.billy_ativo:
+                personagens.append(self.billy)
+        
         personagens.sort(key=lambda personagem: personagem.rect.bottom)
         for personagem in personagens:
             personagem.desenhar(self.mundo)
 
-        self.morcego.ia.desenhar_laser(self.mundo)
+        if self.estranhesaulon_ativo:
+            self.morcego.ia.desenhar_laser(self.mundo)
+            
+            if self.billy_ativo:
+                self.billy.ia.desenhar_fendas(self.mundo)
+            
 
         #debug
         if self.DEBUG:
@@ -327,6 +388,57 @@ class Game:
         self.estranhesaulon_ativo = True
         self.saulao.estranhesaulon = True
         self.tela_estranha.ativar()
+
+        self.tempo_fase_estranhesaulon = 0
+        self.gnomos_ativos = True
+        self.zumbis_ativos = False
+        self.fogueiras_ativas = False
+        self.billy_ativo = False
+
+    def desativar_estranhesaulon(self):
+        self.estranhesaulon_ativo = False
+        self.saulao.estranhesaulon = False
+        self.tempo_fase_estranhesaulon = 0
+        self.gnomos_ativos = False
+        self.zumbis_ativos = False
+        self.fogueiras_ativas = False
+        self.billy_ativo = False
+
+        #remove a petrificacao quando termina o estranhesaulon
+        self.player.petrificado = False
+        self.player.tempo_petrificado = 0
+        self.player.frame_pedra = 0
+        self.player.tempo_frame_pedra = 0
+
+
+    def atualizar_entrada_inimigos(self, dt):
+        if not self.estranhesaulon_ativo:
+            return
+
+        self.tempo_fase_estranhesaulon += dt
+        tempo = self.tempo_fase_estranhesaulon
+
+        #cada grupo substitui o anterior
+        self.gnomos_ativos = tempo < self.tempo_entrada_zumbis
+        self.zumbis_ativos = (self.tempo_entrada_zumbis <= tempo < self.tempo_entrada_fogueiras)
+        self.fogueiras_ativas = (self.tempo_entrada_fogueiras <= tempo < self.tempo_entrada_billy)
+        self.billy_ativo = tempo >= self.tempo_entrada_billy
+
+    def atualizar_ciclo_estranhesaulon(self, dt):
+        self.tempo_ciclo_estranhesaulon += dt
+
+        if not self.estranhesaulon_ativo:
+            if self.tempo_ciclo_estranhesaulon >= self.duracao_normal:
+                self.tempo_ciclo_estranhesaulon = 0
+                self.ativar_estranhesaulon()
+
+                #depois dos primeiros 2 minutos, as fases normais passam a durar 1 minuto e 30
+                self.duracao_normal = 90
+
+        else:
+            if self.tempo_ciclo_estranhesaulon >= self.duracao_estranhesaulon:
+                self.tempo_ciclo_estranhesaulon = 0
+                self.desativar_estranhesaulon()
 
     def rodar(self):
         tela_inicial = TelaInicial(
