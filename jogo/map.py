@@ -6,46 +6,77 @@ import random
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class Map:
-    def __init__(self):
-        caminho_tmx = os.path.join(BASE_DIR, "assets", "cenario", "laboratorio", "laboratorio-tiled.tmx")
+    def __init__(self, sala_secreta=False):
+        self.sala_secreta = sala_secreta
+
+        if sala_secreta:
+            nome_mapa = "sala_secreta.tmx"
+            nome_fundo = "sala_secreta.jpeg"
+        else:
+            nome_mapa = "laboratorio-tiled.tmx"
+            nome_fundo = "mapa.png"
+
+        pasta = os.path.join(BASE_DIR, "assets", "cenario", "laboratorio")
+        caminho_tmx = os.path.join(pasta, nome_mapa)
+        caminho_fundo = os.path.join(pasta, nome_fundo)
+        
         self.tmx = pytmx.load_pygame(caminho_tmx)
-
-        self.itens = []
-
-        camada_itens = self.tmx.get_layer_by_name("itens")
-        for obj in camada_itens:
-            self.itens.append((obj.name, obj.x, obj.y))
-
-        self.estranheza = []
-        camada_estranheza = self.tmx.get_layer_by_name("estranheza")
-        for obj in camada_estranheza:
-            self.estranheza.append((obj.x, obj.y))
-
-        self.cogumelos = []
-        camada_cogumelos = self.tmx.get_layer_by_name("cogumelo")
-        for obj in camada_cogumelos:
-            self.cogumelos.append((obj.x, obj.y))
-
 
         #tamanho do mundo agora vem direto do próprio mapa (tiles x tamanho do tile)
         self.largura = self.tmx.width * self.tmx.tilewidth
         self.altura = self.tmx.height * self.tmx.tileheight
 
-        caminho_fundo = os.path.join(BASE_DIR, "assets", "cenario", "laboratorio", "mapa.png")
         self.fundo = pygame.image.load(caminho_fundo).convert()
         self.fundo = pygame.transform.scale(self.fundo, (self.largura, self.altura))
 
-        #obstaculos com a biblioteca pytmx e tiled
-        #como o mapa novo já nasce no tamanho final, não vou mais escalar
-        self.obstaculos = [
-            pygame.Rect(
-                int(obj.x), 
-                int(obj.y), 
-                int(obj.width), 
-                int(obj.height)
-            )
-            for obj in self.tmx.get_layer_by_name("colisoes")
-        ]
+        self.itens = []
+        self.estranheza = []
+        self.cogumelos = []
+        self.alcapao = []
+
+        nomes_camadas = [camada.name for camada in self.tmx.layers]
+        if "itens" in nomes_camadas:
+            for obj in self.tmx.get_layer_by_name("itens"):
+                self.itens.append((obj.name, obj.x, obj.y))
+
+        if "estranheza" in nomes_camadas:
+            for obj in self.tmx.get_layer_by_name("estranheza"):
+                self.estranheza.append((obj.x, obj.y))
+
+        if "cogumelo" in nomes_camadas:
+            for obj in self.tmx.get_layer_by_name("cogumelo"):
+                self.cogumelos.append((obj.x, obj.y))
+
+        if "alcapao" in nomes_camadas:
+            for obj in self.tmx.get_layer_by_name("alcapao"):
+                self.alcapao.append((int(obj.x), int(obj.y), int(obj.width), int(obj.height)))
+
+        self.saida = []
+        if "saida" in nomes_camadas:
+            camada_saida = self.tmx.get_layer_by_name("saida")
+            for obj in camada_saida:
+                self.saida.append(pygame.Rect(int(obj.x), int(obj.y), int(obj.width), int(obj.height)))
+
+        self.escada = None
+        if sala_secreta and self.saida:
+            caminho_escada = os.path.join(BASE_DIR, "assets", "objetos", "escada.png")
+            imagem = pygame.image.load(caminho_escada).convert_alpha()
+            area = self.saida[0]
+
+            self.escada = pygame.transform.smoothscale(imagem, (area.width, area.height))
+
+        self.obstaculos = []
+
+        if "colisoes" in nomes_camadas:
+            self.obstaculos = [
+                pygame.Rect(
+                    int(obj.x),
+                    int(obj.y),
+                    int(obj.width),
+                    int(obj.height)
+                )
+                for obj in self.tmx.get_layer_by_name("colisoes")
+            ]
 
         self.tile_size = self.tmx.tilewidth
         colunas = self.largura // self.tile_size
@@ -81,7 +112,12 @@ class Map:
                 return x, y
 
     def desenhar(self, tela):
+        print("tamanho do mapa: ", self.largura, self.altura)
+        print("tamanho do fundo: ", self.fundo.get_size())
         tela.blit(self.fundo, (0, 0))
+
+        if self.escada:
+            tela.blit(self.escada, self.saida[0].topleft)
 
     def desenhar_debug(self, tela):
         for obs in self.obstaculos:

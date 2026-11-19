@@ -23,6 +23,7 @@ MAPA_ARQUIVOS = {
     "Dióxido de Enxofre": "dioxidoEnxofre.png",
     "Trióxido de Enxofre": "trioxidoEnxofre.png",
     "Ácido Sulfúrico": "AcidoSulfurico.png",
+    "diario": "diario.png"
 }
 
 def _criar_icone_padrao(tamanho):
@@ -79,11 +80,37 @@ def obter_icone(nome, tamanho=40, reduzir=True):
             superficie = _criar_icone_padrao(tamanho)
 
         else:
-            if reduzir:
+            if nome == "diario":
+                largura_original, altura_original = original.get_size()
+
+                escala = min(
+                    (tamanho * 0.9) / largura_original,
+                    (tamanho * 0.9) / altura_original
+                )
+
+                nova_largura = int(largura_original * escala)
+                nova_altura = int(altura_original * escala)
+
+                imagem = pygame.transform.smoothscale(
+                    original,
+                    (nova_largura, nova_altura)
+                )
+
+                superficie = pygame.Surface(
+                    (tamanho, tamanho),
+                    pygame.SRCALPHA
+                )
+
+                superficie.blit(
+                    imagem,
+                    imagem.get_rect(center=(tamanho // 2, tamanho // 2))
+                )
+
+            elif reduzir:
                 superficie = _padronizar_icone(original, tamanho)
             else:
                 superficie = pygame.transform.smoothscale(original, (tamanho, tamanho))
-
+    
     _cache_icones[chave] = superficie
 
     return superficie

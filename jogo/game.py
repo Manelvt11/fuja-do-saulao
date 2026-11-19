@@ -25,6 +25,10 @@ from sistema_personagens.zumbi import Zumbi
 from sistema_personagens.fogueira_aranha import FogueiraAranha
 from sistema_personagens.morcego_vampiro import MorcegoVampiroGigante
 from sistema_personagens.billy_matanca import BillyMatanca
+from sistema_itens_mistura.alcapao import Alcapao
+from sistema_dialogos.dialogo import Dialogo
+from sistema_dialogos.falas.diario import DIALOGO_DESCOBERTA
+from sala_secreta import SalaSecreta
 
 #tamanho da janela que o jogador vê (viewport), não é mais o tamanho do mapa
 LARGURA_VIEWPORT = 800
@@ -58,6 +62,8 @@ class Game:
 
         #mapa
         self.mapa = Map()
+
+        self.alcapoes = [Alcapao(x, y, largura, altura) for x, y, largura, altura in self.mapa.alcapao]
 
         self.fendas_estranheza = FendasEstranheza(self.mapa.estranheza)
         self.cogumelos = Cogumelos(self.mapa.cogumelos)
@@ -130,6 +136,8 @@ class Game:
 
         self.diario = Diario(self.tela_base, self.clock)
         self.diario_aberto = False
+        self.dialogo = Dialogo()
+        self.diario_encontrado = False
 
         #câmera
         ZOOM = 2.6
@@ -148,9 +156,11 @@ class Game:
 
         #itens
         self.itens = [
-            Item(nome, x, y)
+            Item(nome, x, y, tamanho=24 if nome.lower() == "diario" else 48)
             for nome,x,y in self.mapa.itens
         ]
+        print("ITENS CARREGADOS DO MAPA:", self.mapa.itens)
+        print("ITENS CRIADOS NO JOGO:", [(item.nome, item.rect.center) for item in self.itens])
 
         #ambientação
         self.iluminacao = Iluminacao()
@@ -180,6 +190,15 @@ class Game:
                             self.diario.pagina_atual -= 2
                 continue
 
+            if self.dialogo.ativo:
+                if evento.type == pygame.QUIT:
+                    self.rodando = False
+
+                else:
+                    self.dialogo.tratar_evento(evento)
+
+                continue
+
             self.gerente_ui.process_events(evento)
             self.mesa_mistura.processar_evento(evento)
 
@@ -194,7 +213,7 @@ class Game:
                     self.rodando = False
 
             elif evento.key == pygame.K_F1:
-                if self.estado == Estado.JOGANDO:
+                if self.estado == Estado.JOGANDO and self.diario_encontrado:
                     self.diario_aberto = True
 
             elif evento.key == pygame.K_e:
@@ -208,7 +227,13 @@ class Game:
                     self.porta.interagir(self.player, self)
 
                 else:
-                    self.coletar_item()
+                    alcapao_proximo = next((alcapao for alcapao in self.alcapoes if alcapao.jogador_proximo(self.player)), None)
+                    
+                    if alcapao_proximo:
+                        alcapao_proximo.interagir(self.player, self)
+                    else:
+                        if not self.interagir_diario():
+                            self.coletar_item()
 
             elif evento.key == pygame.K_q:
                 if self.estado == Estado.JOGANDO:
@@ -218,6 +243,9 @@ class Game:
         self.gerente_ui.update(dt)
 
         if self.diario_aberto:
+            return
+
+        if self.dialogo.ativo:
             return
 
         if self.estado != Estado.JOGANDO:
@@ -279,17 +307,25 @@ class Game:
         self.mundo.fill((0, 0, 0))
         self.mapa.desenhar(self.mundo)
 
-        for item in self.itens:
-            item.desenhar(self.mundo)
+        if not getattr(self, "na_sala_secreta", False):
+            for alcapao in self.alcapoes:
+                alcapao.desenhar(self.mundo)
 
-        self.mesa_mistura.desenhar(self.mundo)
-        self.porta.desenhar(self.mundo)
+            for item in self.itens:
+                item.desenhar(self.mundo)
 
-        self.fendas_estranheza.desenhar(self.mundo)
-        self.cogumelos.desenhar(self.mundo)
+            self.mesa_mistura.desenhar(self.mundo)
+            self.porta.desenhar(self.mundo)
 
-        personagens = [self.player, self.saulao]
-        if self.estranhesaulon_ativo:
+            self.fendas_estranheza.desenhar(self.mundo)
+            self.cogumelos.desenhar(self.mundo)
+
+        personagens = [self.player]
+
+        if not getattr(self, "na_sala_secreta", False):
+            personagens.append(self.saulao)
+
+        if self.estranhesaulon_ativo and not getattr(self, "na_sala_secreta", False):
             if self.gnomos_ativos:
                 personagens.extend(self.gnomos)
 
@@ -341,6 +377,7 @@ class Game:
             self.iluminacao.aplicar(self.tela_base, px_tela, py_tela)
 
         self.tela_estranha.desenhar(self.tela_base)
+        self.dialogo.desenhar(self.tela_base)
 
         #tela fullscreen
         tela_escalada = pygame.transform.scale(self.tela_base, (self.largura_tela, self.altura_tela))
@@ -439,6 +476,62 @@ class Game:
             if self.tempo_ciclo_estranhesaulon >= self.duracao_estranhesaulon:
                 self.tempo_ciclo_estranhesaulon = 0
                 self.desativar_estranhesaulon()
+
+    def entrar_sala_secreta(self):
+        if getattr(self, "na_sala_secreta", False):
+            return
+
+        #guarda a posicao de benicio no lab
+        self.posicao_laboratorio = self.player.rect.topleft
+
+        #carrega o mapa da sala secreta
+        self.mapa = Map()
+        self.na_sala_secreta = True
+
+        #posiciona benicio dentro da nova sala
+        x, y = self.mapa.encontrar_posicao_livre(self.player.rect.width, self.player.rect.height)
+        self.player.rect.topleft = (x, y)
+
+        #recria a superficie do mundo
+        self.mundo = pygame.Surface((self.mapa.largura, self.mapa.altura))
+
+        #atualiza a camera para o tamanho do novo mapa
+        self.camera = Camera(LARGURA_VIEWPORT, ALTURA_VIEWPORT, self.mapa.largura, self.mapa.altura, zoom=2.6)
+        self.recorte = pygame.Surface((self.camera.largura_captura, self.camera.altura_captura))
+        print("benicio entrou na sala secreta")
+
+    def voltar_laboratorio(self):
+        if not getattr(self, "na_sala_secreta", False):
+            return
+
+        self.mapa = Map()
+        self.na_sala_secreta = False
+
+        self.player.rect.topleft = self.posicao_laboratorio
+
+        self.mundo = pygame.Surface((self.mapa.largura, self.mapa.altura))
+
+        self.camera = Camera(LARGURA_VIEWPORT, ALTURA_VIEWPORT, self.mapa.largura, self.mapa.altura, zoom=2.6)
+        self.recorte = pygame.Surface((self.camera.largura_captura, self.camera.altura_captura))
+        print("benicio voltou ao laboratorio")
+
+    def interagir_diario(self):
+        for item in self.itens:
+            if item.coletado:
+                continue
+
+            if str(item.nome).lower() not in ("diario", "diário"):
+                continue
+
+            if item.rect.colliderect(self.player.rect):
+                item.coletado = True
+                self.diario_encontrado = True
+
+                self.dialogo.iniciar(DIALOGO_DESCOBERTA)
+
+                return True
+
+        return False
 
     def rodar(self):
         tela_inicial = TelaInicial(
