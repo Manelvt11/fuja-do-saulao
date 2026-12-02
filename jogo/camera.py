@@ -24,9 +24,17 @@ class Camera:
         self.y = alvo_rect.centery - self.altura_captura // 2
 
         #clampa pra não mostrar área fora do mapa
-        self.x = max(0, min(self.x, self.largura_mapa - self.largura_captura))
-        self.y = max(0, min(self.y, self.altura_mapa - self.altura_captura))
+        #se o mapa é menor que a área capturada (ex: sala secreta sem zoom), ele fica centralizado
+        if self.largura_mapa <= self.largura_captura:
+            self.x = -((self.largura_captura - self.largura_mapa) // 2)
+        else:
+            self.x = max(0, min(self.x, self.largura_mapa - self.largura_captura))
 
+        if self.altura_mapa <= self.altura_captura:
+            self.y = -((self.altura_captura - self.altura_mapa) // 2)
+        else:
+            self.y = max(0, min(self.y, self.altura_mapa - self.altura_captura))
+    
     def area_visivel(self):
         return pygame.Rect(self.x, self.y, self.largura_captura, self.altura_captura)
 

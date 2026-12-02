@@ -1,5 +1,6 @@
 from sistema_itens_mistura.objeto_mapa import ObjetoMapa
-from sistema_itens_mistura.receitas import ITEM_FINAL
+from sistema_itens_mistura.receitas import ITEM_PORTA
+from sistema_dialogos.falas.objetos import DIALOGO_PORTA_TRANCADA
 
 class Porta(ObjetoMapa):
     def __init__(self, x, y):
@@ -7,13 +8,13 @@ class Porta(ObjetoMapa):
         self.trancada = True
 
     def interagir(self, jogador, game):
-        tem_item_final = any(item.nome == ITEM_FINAL for item in jogador.inventario.itens)
+        tem_item_final = any(item.nome == ITEM_PORTA for item in jogador.inventario.itens)
 
         if tem_item_final:
             self.trancada = False
             game.iniciar_vitoria()
         else:
-            print("A porta está trancada. Falta algo...")
+            game.dialogo.iniciar(DIALOGO_PORTA_TRANCADA)
 
     def desenhar(self, tela):
         import pygame

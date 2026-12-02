@@ -1,6 +1,6 @@
 import pygame
 from sistema_itens_mistura.objeto_mapa import ObjetoMapa
-from sistema_itens_mistura.receitas import buscar_receita
+from sistema_itens_mistura.receitas import buscar_receita, RECEITAS
 from sistema_itens_mistura.item_resultado import ItemResultado
 import os
 from sistema_itens_mistura.interface_mistura import InterfaceMistura
@@ -44,6 +44,8 @@ class MesaMistura(ObjetoMapa):
 
         self.ui = None
 
+        self.receitas = RECEITAS
+
         self.aberta = False
         self.jogador_ref = None
         self.game_ref = None
@@ -68,10 +70,9 @@ class MesaMistura(ObjetoMapa):
 
         self.selecionados.clear()
 
-        self.ui = InterfaceMistura(game)
+        self.ui = InterfaceMistura(game, self.interface)
 
         #interface precisa acessar a imagem da mesa
-        game.mesa_mistura = self
         self.ui.abrir(jogador)
 
     def fechar(self):
@@ -145,7 +146,7 @@ class MesaMistura(ObjetoMapa):
 
         #buscar receita
         nomes = [item.nome for item in self.selecionados]
-        resultado_nome = buscar_receita(nomes)
+        resultado_nome = buscar_receita(nomes, self.receitas)
 
         #receita inexistente
         if resultado_nome is None:

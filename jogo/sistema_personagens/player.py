@@ -24,6 +24,9 @@ class Benício(Personagem):
     def __init__(self, x, y, velocidade=float):
         super().__init__(x, y, 16, 18, velocidade)
 
+        self.escala_visual = 1.0
+        self.velocidade_base = velocidade
+
         spritesheet = os.path.join(BASE_DIR, "assets", "player", "spritesheet.png")
         self.spritesheet = pygame.image.load(spritesheet).convert_alpha()
 
@@ -65,6 +68,18 @@ class Benício(Personagem):
         self.duracao_dano = 32
         self.frame_dano = 0
         self.tempo_frame_dano = 0
+
+    def definir_escala(self, escala):
+        self.escala_visual = escala
+        self.velocidade = self.velocidade_base * escala
+        self.rect.size = (int(16 * escala), int(18 * escala))
+        self.atualizar_rect_corpo()
+
+    def sprite_largura(self):
+        return int(SPRITE_LARGURA * self.escala_visual)
+
+    def sprite_altura(self):
+        return int(SPRITE_ALTURA * self.escala_visual)
 
     #movimentacao com teclado
     def controlar(self, obstaculos, largura_mapa=800, altura_mapa=600):
@@ -181,11 +196,11 @@ class Benício(Personagem):
             x_frame = self.frame_pedra * 128
             y_frame = linha * 210
             frame = self.spritesheet_pedra.subsurface((x_frame, y_frame, 128, 210))
-            imagem = pygame.transform.scale(frame, (SPRITE_LARGURA, SPRITE_ALTURA))
+            imagem = pygame.transform.scale(frame, (self.sprite_largura(), self.sprite_altura()))
             imagem.set_alpha(230)
-            imagem_rect = imagem.get_rect(midbottom=(self.rect.centerx - 5, self.rect.bottom))
+            imagem_rect = imagem.get_rect(midbottom=(self.rect.centerx + int(-5 * self.escala_visual), self.rect.bottom))
             tela.blit(imagem, imagem_rect)
-            self.desenhar_sombra(tela)
+            self.desenhar_sombra(tela, int(36 * self.escala_visual), int(14 * self.escala_visual))
             return
 
         if self.estado == EstadoBenicio.DANO:
@@ -194,14 +209,14 @@ class Benício(Personagem):
             x_frame = self.frame_dano * self.frame_largura
             y_frame = linha * self.frame_altura
             frame = self.spritesheet_dano.subsurface((x_frame, y_frame, self.frame_largura, self.frame_altura))
-            imagem = pygame.transform.scale(frame, (SPRITE_LARGURA, SPRITE_ALTURA))
+            imagem = pygame.transform.scale(frame, (self.sprite_largura(), self.sprite_altura()))
             imagem.set_alpha(230)
 
-            offset_x = -5
+            offset_x = int(-5 * self.escala_visual)
             imagem_rect = imagem.get_rect(midbottom=(self.rect.centerx + offset_x, self.rect.bottom))
             tela.blit(imagem, imagem_rect)
 
-            self.desenhar_sombra(tela)
+            self.desenhar_sombra(tela, int(36 * self.escala_visual), int(14 * self.escala_visual))
             return
 
         linha = self.direcoes[self.direcao]
@@ -214,11 +229,11 @@ class Benício(Personagem):
         )
 
         #sprite
-        imagem = pygame.transform.scale(frame, (SPRITE_LARGURA, SPRITE_ALTURA))
+        imagem = pygame.transform.scale(frame, (self.sprite_largura(), self.sprite_altura()))
 
         imagem.set_alpha(230)
 
-        offset_x = -5
+        offset_x = int(-5 * self.escala_visual)
         imagem_rect = imagem.get_rect(
             midbottom=(self.rect.centerx + offset_x, self.rect.bottom)
         )
@@ -226,7 +241,7 @@ class Benício(Personagem):
         tela.blit(imagem, imagem_rect)
 
         #sombra
-        self.desenhar_sombra(tela)
+        self.desenhar_sombra(tela, int(36 * self.escala_visual), int(14 * self.escala_visual))
 
         #debug da hitbox
         #pygame.draw.rect(tela, (0, 255, 0), self.rect, 2)

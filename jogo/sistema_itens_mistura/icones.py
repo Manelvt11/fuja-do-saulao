@@ -22,8 +22,14 @@ MAPA_ARQUIVOS = {
     "Aldeído": "aldeido.png",
     "Dióxido de Enxofre": "dioxidoEnxofre.png",
     "Trióxido de Enxofre": "trioxidoEnxofre.png",
-    "Ácido Sulfúrico": "AcidoSulfurico.png",
+    "Ácido Sulfúrico": "acidoSulfurico.png",
     "diario": "diario.png"
+}
+
+ICONES_EXTRAS = {
+    "Romeritana-67": ("assets", "romeritana67", "acido_romeritana.png"),
+    "Arma do SuperJojo": ("assets", "superJojo", "armas", "arma_superjojo.png"),
+    "Ácido de Estranheza": ("assets", "itens", "icons", "acidoEstranheza.png"),
 }
 
 def _criar_icone_padrao(tamanho):
@@ -64,12 +70,13 @@ def obter_icone(nome, tamanho=40, reduzir=True):
         return _cache_icones[chave]
 
     arquivo = MAPA_ARQUIVOS.get(nome)
+    extra = ICONES_EXTRAS.get(nome)
 
-    if arquivo is None:
+    if arquivo is None and extra is None:
         superficie = _criar_icone_padrao(tamanho)
 
     else:
-        caminho = os.path.join(PASTA_ICONES, arquivo)
+        caminho = os.path.join(PASTA_ICONES, arquivo) if arquivo is not None else os.path.join(BASE_DIR, *extra)
 
         try:
             original = pygame.image.load(caminho).convert_alpha()

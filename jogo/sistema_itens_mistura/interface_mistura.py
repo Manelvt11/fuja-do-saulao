@@ -9,8 +9,10 @@ class InterfaceMistura:
     LARGURA_BASE = 1365
     ALTURA_BASE = 768
 
-    def __init__(self, game):
+    def __init__(self, game, imagem_fundo):
         self.game = game
+
+        self.imagem_fundo = imagem_fundo
 
         self.aberta = False
         self.fundo = None
@@ -78,7 +80,7 @@ class InterfaceMistura:
                 altura
             ),
             image_surface=pygame.transform.smoothscale(
-                self.game.mesa_mistura.interface,
+                self.imagem_fundo,
                 (largura, altura)
             ),
             manager=self.game.gerente_ui

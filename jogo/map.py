@@ -33,6 +33,7 @@ class Map:
         self.estranheza = []
         self.cogumelos = []
         self.alcapao = []
+        self.bancada = None
 
         nomes_camadas = [camada.name for camada in self.tmx.layers]
         if "itens" in nomes_camadas:
@@ -50,6 +51,13 @@ class Map:
         if "alcapao" in nomes_camadas:
             for obj in self.tmx.get_layer_by_name("alcapao"):
                 self.alcapao.append((int(obj.x), int(obj.y), int(obj.width), int(obj.height)))
+
+        if "bancada" in nomes_camadas:
+            for obj in self.tmx.get_layer_by_name("bancada"):
+                largura_obj = getattr(obj, "width", 0) or 0
+                altura_obj = getattr(obj, "height", 0) or 0
+                self.bancada = (int(obj.x + largura_obj / 2), int(obj.y + altura_obj))
+                break
 
         self.saida = []
         if "saida" in nomes_camadas:
@@ -112,8 +120,6 @@ class Map:
                 return x, y
 
     def desenhar(self, tela):
-        print("tamanho do mapa: ", self.largura, self.altura)
-        print("tamanho do fundo: ", self.fundo.get_size())
         tela.blit(self.fundo, (0, 0))
 
         if self.escada:

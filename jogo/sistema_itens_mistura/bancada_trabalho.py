@@ -1,0 +1,36 @@
+import os
+import pygame
+from sistema_itens_mistura.mesa_mistura import MesaMistura
+from sistema_itens_mistura.receitas import RECEITAS_BANCADA
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+class BancadaTrabalho(MesaMistura):
+    LARGURA_SPRITE = 52
+
+    def __init__(self, x, y):
+        super().__init__(x, y)
+
+        self.receitas = RECEITAS_BANCADA
+
+        imagem = pygame.image.load(
+            os.path.join(BASE_DIR, "assets", "objetos", "bancada_trabalho.png")
+        ).convert_alpha()
+
+        imagem = imagem.subsurface(imagem.get_bounding_rect()).copy()
+        altura = int(imagem.get_height() * self.LARGURA_SPRITE / imagem.get_width())
+        self.imagem = pygame.transform.smoothscale(imagem, (self.LARGURA_SPRITE, altura))
+
+        self.imagem_rect = self.imagem.get_rect(midbottom=(x, y))
+        self.rect = self.imagem_rect.copy()
+
+        corte = int(self.imagem_rect.height * 0.45)
+        self.rect_colisao = pygame.Rect(
+            self.imagem_rect.left + 3,
+            self.imagem_rect.top + corte,
+            self.imagem_rect.width - 6,
+            self.imagem_rect.height - corte
+        )
+
+        #área onde o benicio pode apertar E
+        self.rect_interacao = self.rect_colisao.inflate(18, 18)
