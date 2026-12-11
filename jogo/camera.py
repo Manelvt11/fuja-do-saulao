@@ -34,7 +34,7 @@ class Camera:
             self.y = -((self.altura_captura - self.altura_mapa) // 2)
         else:
             self.y = max(0, min(self.y, self.altura_mapa - self.altura_captura))
-    
+
     def area_visivel(self):
         return pygame.Rect(self.x, self.y, self.largura_captura, self.altura_captura)
 

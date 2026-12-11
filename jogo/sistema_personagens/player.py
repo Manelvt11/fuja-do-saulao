@@ -24,6 +24,7 @@ class Benício(Personagem):
     def __init__(self, x, y, velocidade=float):
         super().__init__(x, y, 16, 18, velocidade)
 
+        #escala_visual > 1 aumenta sprite, hitbox e velocidade juntos (usado na sala secreta)
         self.escala_visual = 1.0
         self.velocidade_base = velocidade
 

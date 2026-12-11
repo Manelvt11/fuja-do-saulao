@@ -26,10 +26,15 @@ MAPA_ARQUIVOS = {
     "diario": "diario.png"
 }
 
+#itens do ritual: o valor é o caminho (a partir da pasta do jogo), já que não ficam na pasta de ícones
 ICONES_EXTRAS = {
     "Romeritana-67": ("assets", "romeritana67", "acido_romeritana.png"),
     "Arma do SuperJojo": ("assets", "superJojo", "armas", "arma_superjojo.png"),
     "Ácido de Estranheza": ("assets", "itens", "icons", "acidoEstranheza.png"),
+    "Tênis de Corrida": ("assets", "itens", "icons", "tenis_de_corrida.png"),
+    "Cabeça de Gnomo": ("assets", "itens", "icons", "cabeca_de_gnomo.png"),
+    "Base de Romeritana": ("assets", "itens", "icons", "base_romeritana.png"),
+    "Tênis Gnômico": ("assets", "itens", "icons", "tenis_gnomico.png"),
 }
 
 def _criar_icone_padrao(tamanho):

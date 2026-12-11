@@ -11,17 +11,8 @@ NOME_ROMERITANA = "Romeritana-67"
 NOME_ARMA = "Arma do SuperJojo"
 NOME_ACIDO_ESTRANHEZA = "Ácido de Estranheza"
 
-#ingredientes da Romeritana-67 que aparecem no laboratório (receita em receitas.py)
-NOME_TENIS = "Tênis de Corrida"
-NOME_CABECA_GNOMO = "Cabeça de Gnomo"
-
-#onde esses itens aparecem no laboratório, em (x, y) do mapa. None = o jogo sorteia um lugar livre
-#(a Romeritana-67 não aparece no mapa: é feita na bancada de trabalho, veja receitas.py)
-POSICAO_ARMA = None
-POSICAO_TENIS = None
-POSICAO_CABECA_GNOMO = None
-
-#bancada de trabalho (onde se faz a Romeritana-67): centro da base dela no mapa, em (x, y)
+#bancada de trabalho (onde se faz a Romeritana-67): centro da base dela no mapa, em (x, y).
+#o Tiled tem prioridade: se existir a camada "bancada", esta posição não é usada
 POSICAO_BANCADA = (400, 845)
 
 #luta contra o Saulão

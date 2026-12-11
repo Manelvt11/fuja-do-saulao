@@ -31,19 +31,25 @@ from sistema_dialogos.dialogo import Dialogo
 from sistema_dialogos.falas.diario import DIALOGO_DESCOBERTA
 from sala_secreta import SalaSecreta
 from sistema_menu.tela_historia import TelaHistoria
-from sistema_dialogos.falas.eventos import (DIALOGO_INICIO,DIALOGO_PRIMEIRO_ESTRANHESAULON,DIALOGO_SALA_SECRETA,)
-from sistema_dialogos.falas.objetos import DIALOGO_TERMINAL, DIALOGO_ZODIACO_APAGADO, DIALOGO_RITUAL_INICIO
+from sistema_dialogos.falas.eventos import (
+    DIALOGO_INICIO,
+    DIALOGO_PRIMEIRO_ESTRANHESAULON,
+    DIALOGO_SALA_SECRETA,
+)
+from sistema_dialogos.falas.objetos import (
+    DIALOGO_TERMINAL,
+    DIALOGO_ZODIACO_APAGADO,
+    DIALOGO_RITUAL_INICIO,
+    DIALOGO_MESA_PRIMEIRA_VEZ,
+    DIALOGO_INVENTARIO_CHEIO,
+)
+from sistema_dialogos.falas.personagens import DIALOGO_SAULAO_ENCONTRO
 from sistema_dialogos.falas.eventos import DIALOGO_JOJO_INVOCADO, DIALOGO_JOJO_ARMADO, DIALOGO_SAULAO_MORTE
 from ritual import (
     NOME_ACIDO,
     NOME_ROMERITANA,
     NOME_ARMA,
     NOME_ACIDO_ESTRANHEZA,
-    NOME_TENIS,
-    NOME_CABECA_GNOMO,
-    POSICAO_ARMA,
-    POSICAO_TENIS,
-    POSICAO_CABECA_GNOMO,
     POSICAO_BANCADA,
     SAULAO_VIDA,
     DANO_PROJETIL,
@@ -51,6 +57,7 @@ from ritual import (
     SuperJojo,
     CenaImagem,
 )
+
 #tamanho da janela que o jogador vê (viewport), não é mais o tamanho do mapa
 LARGURA_VIEWPORT = 800
 ALTURA_VIEWPORT = 600
@@ -84,7 +91,7 @@ class Game:
         #mapa
         self.mapa = Map()
 
-        #a sala secreta é um mapa à parte, guardamos os dois e trocamos entre eles
+        #a sala secreta é um mapa à parte: guardamos os dois e trocamos entre eles
         self.mapa_laboratorio = self.mapa
         self.sala_secreta = None
         self.na_sala_secreta = False
@@ -100,7 +107,10 @@ class Game:
         self.mesa_mistura = MesaMistura(464, 800)
         self.porta = Porta(446, 870)
         self.mapa.obstaculos.append(self.mesa_mistura.rect_colisao)
-        self.bancada = BancadaTrabalho(*POSICAO_BANCADA)
+
+        #segunda mesa de craft: a bancada de trabalho (Romeritana-67)
+        #posição vem da camada "bancada" do Tiled; se não existir, usa POSICAO_BANCADA (ritual.py)
+        self.bancada = BancadaTrabalho(*(self.mapa.bancada or POSICAO_BANCADA))
         self.mapa.obstaculos.append(self.bancada.rect_colisao)
 
         #superficies do jogo
@@ -160,7 +170,6 @@ class Game:
         #cena de derrota
         self.tela_derrota = TelaDerrota(self.tela, self.clock, self.largura_tela, self.altura_tela)
 
-        
         #interface do jogo
         self.hud = HUD()
 
@@ -184,7 +193,7 @@ class Game:
             (self.camera.largura_captura, self.camera.altura_captura)
         )
 
-        #itens
+        #itens (só os que estão no mapa do Tiled; arma, tênis, cabeça de gnomo e Romeritana são craftados)
         self.itens = [
             Item(nome, x, y, tamanho=24 if nome.lower() == "diario" else 48)
             for nome,x,y in self.mapa.itens
@@ -201,6 +210,10 @@ class Game:
         self.fonte_barra = pygame.font.SysFont("arial", 13, bold=True)
         self.cena = None
 
+        #falas que só acontecem uma vez
+        self.mesa_vista = False
+        self.saulao_encontro_visto = False
+
         #ambientação
         self.iluminacao = Iluminacao()
 
@@ -208,14 +221,11 @@ class Game:
         self.rodando = True
         self.DEBUG = False
         self.estado = Estado.JOGANDO
-        self.tempo_restante = 7 * 60
-
-        #bancada
-        self.bancada = BancadaTrabalho(*(self.mapa.bancada or POSICAO_BANCADA))
+        self.tempo_restante = 12 * 60
 
     def tratar_eventos(self):
         for evento in pygame.event.get():
-            #cena (SuperJojo): E, Enter, Espaço ou Esc pulam
+            #cena em tela cheia (SuperJojo): E, Enter, Espaço ou Esc pulam
             if self.cena is not None:
                 if evento.type == pygame.QUIT:
                     self.rodando = False
@@ -287,7 +297,12 @@ class Game:
                     continue
 
                 if self.mesa_mistura.jogador_proximo(self.player):
-                    self.mesa_mistura.interagir(self.player, self)
+                    if not self.mesa_vista:
+                        #primeira vez na mesa: fala do Benício (aperte E de novo pra abrir)
+                        self.mesa_vista = True
+                        self.dialogo.iniciar(DIALOGO_MESA_PRIMEIRA_VEZ)
+                    else:
+                        self.mesa_mistura.interagir(self.player, self)
 
                 elif self.bancada.jogador_proximo(self.player):
                     self.bancada.interagir(self.player, self)
@@ -297,7 +312,7 @@ class Game:
 
                 else:
                     alcapao_proximo = next((alcapao for alcapao in self.alcapoes if alcapao.jogador_proximo(self.player)), None)
-                    
+
                     if alcapao_proximo:
                         alcapao_proximo.interagir(self.player, self)
                     else:
@@ -366,7 +381,6 @@ class Game:
             self.iniciar_derrota()
             return
 
-        
         self.atualizar_superjojo(dt)
 
         #sala secreta = sala segura: Saulão e as criaturas esperam lá fora
@@ -385,6 +399,14 @@ class Game:
             self.saulao.atualizar_ia(self.player, self.mapa)
             self.saulao.atualizar_animacao(self.player)
             self.saulao.atualizar_flutuacao(dt)
+
+            #primeira vez que o Saulão chega perto
+            if not self.saulao_encontro_visto:
+                distancia = pygame.Vector2(self.saulao.rect.center).distance_to(self.player.rect.center)
+
+                if distancia < 90:
+                    self.saulao_encontro_visto = True
+                    self.dialogo.iniciar(DIALOGO_SAULAO_ENCONTRO)
 
         self.tela_estranha.atualizar(dt)
 
@@ -429,11 +451,10 @@ class Game:
         personagens = [self.player]
 
         if self.superjojo is not None:
-            personagens.append(self.superjojo)    
+            personagens.append(self.superjojo)
 
         if self.na_sala_secreta:
             personagens.extend(self.sala_secreta.objetos_ordenaveis())
-
         elif not self.saulao_morto:
             personagens.append(self.saulao)
 
@@ -451,7 +472,7 @@ class Game:
 
             if self.billy_ativo:
                 personagens.append(self.billy)
-        
+
         personagens.sort(key=lambda personagem: personagem.rect.bottom)
         for personagem in personagens:
             personagem.desenhar(self.mundo)
@@ -464,7 +485,7 @@ class Game:
 
         if self.estranhesaulon_ativo and not self.na_sala_secreta:
             self.morcego.ia.desenhar_laser(self.mundo)
-            
+
             if self.billy_ativo:
                 self.billy.ia.desenhar_fendas(self.mundo)
 
@@ -479,7 +500,7 @@ class Game:
         #câmera
         #atualiza a câmera, recorta a área capturada e amplia pra caber na viewport
         self.camera.atualizar(self.player.rect)
-         
+
         #se o mapa é menor que a área da câmera (sala secreta), a parte de fora fica preta
         area = self.camera.area_visivel()
         self.recorte.fill((0, 0, 0))
@@ -496,7 +517,7 @@ class Game:
         if self.estado != Estado.VITORIA:
             self.hud.desenhar(self.tela_base, self.player, self.tempo_restante)
             self.desenhar_barra_saulao()
-            
+
             px_tela, py_tela = self.camera.mundo_para_tela(
                 self.player.rect.centerx, self.player.rect.centery
             )
@@ -530,6 +551,8 @@ class Game:
             if item.rect.colliderect(self.player.rect):
                 if self.player.inventario.adicionar_item(item):
                     item.coletado = True
+                else:
+                    self.dialogo.iniciar(DIALOGO_INVENTARIO_CHEIO)
                 return
 
     def dropar_item(self):
@@ -540,6 +563,7 @@ class Game:
         self.player.inventario.remover_item(item)
 
         if not isinstance(item, Item):
+            #item criado na mesa de mistura ainda não tem posição nem imagem no mapa
             item = Item(item.nome, *self.player.rect.center)
             self.itens.append(item)
 
@@ -585,7 +609,6 @@ class Game:
         self.player.tempo_petrificado = 0
         self.player.frame_pedra = 0
         self.player.tempo_frame_pedra = 0
-
 
     def atualizar_entrada_inimigos(self, dt):
         if not self.estranhesaulon_ativo:

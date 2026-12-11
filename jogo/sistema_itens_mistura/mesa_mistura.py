@@ -44,6 +44,7 @@ class MesaMistura(ObjetoMapa):
 
         self.ui = None
 
+        #conjunto de receitas desta mesa (a bancada de trabalho usa outro)
         self.receitas = RECEITAS
 
         self.aberta = False
@@ -71,8 +72,6 @@ class MesaMistura(ObjetoMapa):
         self.selecionados.clear()
 
         self.ui = InterfaceMistura(game, self.interface)
-
-        #interface precisa acessar a imagem da mesa
         self.ui.abrir(jogador)
 
     def fechar(self):

@@ -12,6 +12,7 @@ class InterfaceMistura:
     def __init__(self, game, imagem_fundo):
         self.game = game
 
+        #cada mesa passa a sua própria imagem de fundo
         self.imagem_fundo = imagem_fundo
 
         self.aberta = False

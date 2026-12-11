@@ -52,6 +52,8 @@ class Map:
             for obj in self.tmx.get_layer_by_name("alcapao"):
                 self.alcapao.append((int(obj.x), int(obj.y), int(obj.width), int(obj.height)))
 
+        #bancada de trabalho: camada de objetos "bancada" com UM objeto (ponto ou retângulo).
+        #a posição usada é o centro da base do objeto
         if "bancada" in nomes_camadas:
             for obj in self.tmx.get_layer_by_name("bancada"):
                 largura_obj = getattr(obj, "width", 0) or 0
