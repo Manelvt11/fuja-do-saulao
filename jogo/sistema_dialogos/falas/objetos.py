@@ -57,7 +57,7 @@ DIALOGO_BANCADA_SEM_PISTA = [
 FALAS_CRAFT = {
     "Ácido Sulfúrico": [
         ("Benício", "Ácido sulfúrico pronto! Mas a porta pede algo mais estranho... isso deve servir pra outra coisa."),
-        ("Benício", "Acho que lembro de ter visto em algum lugar que tenho que fazer a base romeritana agora")
+        ("Benício", "Acho que lembro de ter visto em algum lugar que tenho que fazer a base romeritana agora"),
         ("Benício", "tenho que misturar Nitrogênio, e dois Rubídios")
     ],
     "Base de Romeritana": [
