@@ -15,6 +15,10 @@ NOME_ACIDO_ESTRANHEZA = "Ácido de Estranheza"
 #o Tiled tem prioridade: se existir a camada "bancada", esta posição não é usada
 POSICAO_BANCADA = (400, 845)
 
+SPRITESHEET_JOJO = ("superJojo", "superjojo.png")
+JOJO_COLUNAS = 6
+JOJO_LINHAS = 4
+
 #luta contra o Saulão
 SAULAO_VIDA = 12          #quantos tiros ele aguenta
 DANO_PROJETIL = 1
@@ -202,8 +206,20 @@ class SuperJojo(Personagem):
         self.projeteis = []
         self.impactos = []   #[posição, frames restantes]
 
-        #o sprite do Jojo é o da imagem dele congelado (troque aqui quando tiver um sprite sem gelo)
-        self.sprite_original = carregar_recortado(caminho_asset("superJojo", "jojo_congelado.png"))
+        #spritesheet animada; se não existir, usa a imagem dele congelado
+        caminho_sheet = caminho_asset(*SPRITESHEET_JOJO)
+        self.spritesheet = None
+        self.sprite_original = None
+
+        if os.path.exists(caminho_sheet):
+            self.spritesheet = pygame.image.load(caminho_sheet).convert_alpha()
+            self.frames_por_linha = JOJO_COLUNAS
+            self.frame_largura = self.spritesheet.get_width() // JOJO_COLUNAS
+            self.frame_altura = self.spritesheet.get_height() // JOJO_LINHAS
+        else:
+            self.sprite_original = carregar_recortado(caminho_asset("superJojo", "jojo_congelado.png"))
+
+        self.frames_escalados = []
         self.arma_original = carregar_recortado(caminho_asset("superJojo", "armas", "arma_superjojo.png"))
         self.projetil_imagem = escalar(
             carregar_recortado(caminho_asset("superJojo", "armas", "projetil.png")), largura=26
@@ -220,9 +236,38 @@ class SuperJojo(Personagem):
         self.escala = escala
         self.velocidade = self.velocidade_base * escala
         self.rect.size = (int(12 * escala), int(10 * escala))
-        self.sprite = escalar(self.sprite_original, altura=self.ALTURA_SPRITE * escala)
+
+        if self.spritesheet is not None:
+            #todos os quadros já na escala certa (assim não reduz imagem a cada frame)
+            altura = self.ALTURA_SPRITE * escala
+            self.frames_escalados = [
+                [
+                    escalar(
+                        self.spritesheet.subsurface(
+                            (coluna * self.frame_largura, linha * self.frame_altura, self.frame_largura, self.frame_altura)
+                        ).copy(),
+                        altura=altura
+                    )
+                    for coluna in range(JOJO_COLUNAS)
+                ]
+                for linha in range(JOJO_LINHAS)
+            ]
+        else:
+            self.sprite = escalar(self.sprite_original, altura=self.ALTURA_SPRITE * escala)
+
         self.arma_imagem = escalar(self.arma_original, largura=24 * escala)
         self.atualizar_rect_corpo()
+
+    def sprite_atual(self):
+        if self.spritesheet is not None:
+            linha = self.direcoes[self.direcao]
+            return self.frames_escalados[linha][self.frame_atual % JOJO_COLUNAS]
+
+        return self.sprite
+
+    def rect_visual(self):
+        #retângulo do desenho inteiro (o rect do Personagem é só o pé)
+        return self.sprite_atual().get_rect(midbottom=(self.rect.centerx, self.rect.bottom))
 
     def colocar_pe(self, x, y):
         #posiciona pelo centro dos pés
@@ -242,6 +287,7 @@ class SuperJojo(Personagem):
         #se por algum motivo ficou dentro de um obstáculo, volta pro lado do benicio
         if any(self.rect.colliderect(obstaculo) for obstaculo in obstaculos):
             self.colocar_pe(jogador.rect.centerx, jogador.rect.bottom)
+            self.animar(False)
             return
 
         #fica um pouco atrás do benicio
@@ -252,14 +298,18 @@ class SuperJojo(Personagem):
 
         if distancia > 320 * self.escala:
             self.colocar_pe(alvo.x, alvo.y)
+            self.animar(False)
             return
 
         if distancia <= 6 * self.escala:
+            self.animar(False)
             return
 
         passo = min(self.velocidade, distancia)
         direcao = diferenca / distancia
+        self.atualizar_direcao(direcao.x, direcao.y)
         self.mover(direcao.x * passo, direcao.y * passo, obstaculos, largura_mapa, altura_mapa)
+        self.animar(True)
 
     def atirar(self, alvo):
         if self.recarga > 0:
@@ -269,10 +319,13 @@ class SuperJojo(Personagem):
         if not self.armado or alvo is None:
             return
 
-        origem = (self.rect.centerx, self.rect.bottom - int(self.sprite.get_height() * 0.55))
+        origem = (self.rect.centerx, self.rect.bottom - int(self.sprite_atual().get_height() * 0.55))
 
         if pygame.Vector2(origem).distance_to(alvo.center) > self.ALCANCE_TIRO:
             return
+
+        #vira pra onde está atirando
+        self.atualizar_direcao(alvo.centerx - origem[0], alvo.centery - origem[1])
 
         self.projeteis.append(Projetil(origem, alvo.center, self.projetil_imagem))
         self.recarga = self.INTERVALO_TIRO
@@ -314,8 +367,9 @@ class SuperJojo(Personagem):
 
         self.desenhar_sombra(tela, int(30 * self.escala), int(11 * self.escala))
 
-        posicao = self.sprite.get_rect(midbottom=(self.rect.centerx, self.rect.bottom))
-        tela.blit(self.sprite, posicao)
+        sprite = self.sprite_atual()
+        posicao = sprite.get_rect(midbottom=(self.rect.centerx, self.rect.bottom))
+        tela.blit(sprite, posicao)
 
         if self.armado:
             tela.blit(self.arma_imagem, self.arma_imagem.get_rect(

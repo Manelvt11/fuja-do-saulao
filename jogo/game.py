@@ -42,6 +42,9 @@ from sistema_dialogos.falas.objetos import (
     DIALOGO_RITUAL_INICIO,
     DIALOGO_MESA_PRIMEIRA_VEZ,
     DIALOGO_INVENTARIO_CHEIO,
+    DIALOGO_BANCADA_PRIMEIRA_VEZ,
+    DIALOGO_BANCADA_SEM_PISTA,
+    FALAS_CRAFT
 )
 from sistema_dialogos.falas.personagens import DIALOGO_SAULAO_ENCONTRO
 from sistema_dialogos.falas.eventos import DIALOGO_JOJO_INVOCADO, DIALOGO_JOJO_ARMADO, DIALOGO_SAULAO_MORTE
@@ -214,6 +217,12 @@ class Game:
         self.mesa_vista = False
         self.saulao_encontro_visto = False
 
+        self.bancada_vista = False
+        self.terminal_lido = False
+
+        #dicas de próximo passo que esperam a mesa de craft fechar pra aparecer
+        self.falas_pendentes = []    
+
         #ambientação
         self.iluminacao = Iluminacao()
 
@@ -222,6 +231,8 @@ class Game:
         self.DEBUG = False
         self.estado = Estado.JOGANDO
         self.tempo_restante = 12 * 60
+
+        self.fonte_dica = pygame.font.SysFont("arial", 15, bold=True)
 
     def tratar_eventos(self):
         for evento in pygame.event.get():
@@ -305,7 +316,12 @@ class Game:
                         self.mesa_mistura.interagir(self.player, self)
 
                 elif self.bancada.jogador_proximo(self.player):
-                    self.bancada.interagir(self.player, self)
+                    if not self.bancada_vista:
+                        #primeira vez: o Benício comenta o que dá pra fazer aqui (aperte E de novo pra abrir)
+                        self.bancada_vista = True
+                        self.dialogo.iniciar(DIALOGO_BANCADA_PRIMEIRA_VEZ if self.terminal_lido else DIALOGO_BANCADA_SEM_PISTA)
+                    else:
+                        self.bancada.interagir(self.player, self)
 
                 elif self.porta.jogador_proximo(self.player):
                     self.porta.interagir(self.player, self)
@@ -368,6 +384,11 @@ class Game:
             return
 
         if self.mesa_mistura.aberta or self.bancada.aberta:
+            return
+
+        #dica do próximo passo depois de craftar (só aparece com a mesa fechada)
+        if self.falas_pendentes:
+            self.dialogo.iniciar(self.falas_pendentes.pop(0))
             return
 
         self.player.controlar(
@@ -443,7 +464,6 @@ class Game:
 
             self.mesa_mistura.desenhar(self.mundo)
             self.bancada.desenhar(self.mundo)
-            self.porta.desenhar(self.mundo)
 
             self.fendas_estranheza.desenhar(self.mundo)
             self.cogumelos.desenhar(self.mundo)
@@ -489,9 +509,6 @@ class Game:
             if self.billy_ativo:
                 self.billy.ia.desenhar_fendas(self.mundo)
 
-        if self.na_sala_secreta:
-            self.sala_secreta.desenhar_dica(self.mundo, self.player)
-
         #debug
         if self.DEBUG:
             self.mapa.desenhar_debug(self.mundo)
@@ -515,7 +532,7 @@ class Game:
         #HUD e ambientação
         # HUD e lanterna só aparecem durante o jogo normal
         if self.estado != Estado.VITORIA:
-            self.hud.desenhar(self.tela_base, self.player, self.tempo_restante)
+            self.hud.desenhar(self.tela_base, self.player, self.tempo_restante, self.diario_encontrado)
             self.desenhar_barra_saulao()
 
             px_tela, py_tela = self.camera.mundo_para_tela(
@@ -523,6 +540,7 @@ class Game:
             )
 
             self.iluminacao.aplicar(self.tela_base, px_tela, py_tela)
+            self.desenhar_dica_interacao()
 
         self.tela_estranha.desenhar(self.tela_base)
         self.dialogo.desenhar(self.tela_base)
@@ -691,6 +709,7 @@ class Game:
             self.voltar_laboratorio()
 
         elif self.sala_secreta.jogador_no_terminal(self.player):
+            self.terminal_lido = True
             self.dialogo.iniciar(DIALOGO_TERMINAL)
 
         elif self.sala_secreta.jogador_no_zodiaco(self.player):
@@ -818,6 +837,75 @@ class Game:
 
         nome = self.fonte_barra.render("Saulão", True, (255, 255, 255))
         self.tela_base.blit(nome, nome.get_rect(midbottom=(LARGURA_VIEWPORT // 2, y - 2)))
+
+    def ao_craftar(self, nome):
+        #chamado pela mesa/bancada quando um item é criado: guarda a dica do próximo passo
+        if nome == NOME_ARMA and self.superjojo is not None:
+            chave = "Arma do SuperJojo (Jojo acordado)"
+        else:
+            chave = nome
+
+        falas = FALAS_CRAFT.get(chave)
+
+        if falas:
+            self.falas_pendentes.append(falas)
+
+    def dica_interacao_atual(self):
+        #devolve (retângulo, texto) do que o jogador pode usar agora com a tecla E, ou None.
+        #a ordem é a mesma da tecla E em tratar_eventos, então a dica sempre mostra o que vai acontecer
+        if self.estado != Estado.JOGANDO or self.dialogo.ativo or self.cena is not None:
+            return None
+
+        if self.mesa_mistura.aberta or self.bancada.aberta:
+            return None
+
+        if self.sala_secreta is not None and self.sala_secreta.ritual.invocando:
+            return None
+
+        jojo = self.superjojo
+
+        if jojo is not None and not jojo.armado and self.player.inventario.tem_item(NOME_ARMA) and jojo.perto_de(self.player.rect):
+            return jojo.rect_visual(), "[E] Dar a arma ao Jojo"
+
+        if self.na_sala_secreta:
+            return self.sala_secreta.dica_atual(self.player)
+
+        if self.mesa_mistura.jogador_proximo(self.player):
+            return self.mesa_mistura.imagem_rect, "[E] Mesa de mistura"
+
+        if self.bancada.jogador_proximo(self.player):
+            return self.bancada.imagem_rect, "[E] Bancada de trabalho"
+
+        if self.porta.jogador_proximo(self.player):
+            return self.porta.rect, "[E] Abrir a porta"
+
+        for alcapao in self.alcapoes:
+            if alcapao.jogador_proximo(self.player):
+                return alcapao.rect, "[E] Descer pelo alçapão"
+
+        for item in self.itens:
+            if not item.coletado and item.rect.colliderect(self.player.rect):
+                nome = "diário" if str(item.nome).lower() in ("diario", "diário") else item.nome
+                return item.rect, "[E] Pegar " + nome
+
+        return None
+
+    def desenhar_dica_interacao(self):
+        dica = self.dica_interacao_atual()
+
+        if dica is None:
+            return
+
+        rect, texto = dica
+        x, y = self.camera.mundo_para_tela(rect.centerx, rect.top)
+
+        imagem = self.fonte_dica.render(texto, True, (255, 255, 255))
+        caixa = imagem.get_rect(midbottom=(x, y - 6)).inflate(14, 8)
+        caixa.clamp_ip(self.tela_base.get_rect().inflate(-8, -8))
+
+        pygame.draw.rect(self.tela_base, (15, 12, 28), caixa, border_radius=6)
+        pygame.draw.rect(self.tela_base, (130, 100, 180), caixa, 1, border_radius=6)
+        self.tela_base.blit(imagem, imagem.get_rect(center=caixa.center))
 
     def interagir_diario(self):
         for item in self.itens:

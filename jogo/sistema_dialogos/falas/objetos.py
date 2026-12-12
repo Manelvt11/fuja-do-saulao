@@ -39,3 +39,53 @@ DIALOGO_RITUAL_INICIO = [
     ("Benício", "Ácido Sulfúrico e Romeritana-67 sobre o zodíaco... lá vai."),
     ("???", "O círculo desperta... a câmara começa a derreter o gelo..."),
 ]
+
+#primeira vez na bancada de trabalho (depois de ler o terminal da sala secreta)
+DIALOGO_BANCADA_PRIMEIRA_VEZ = [
+    ("Benício", "Uma bancada de trabalho. O terminal falou da Romeritana-67..."),
+    ("Benício", "Nitrogênio, dois rubídios, um tênis de corrida e a cabeça de um gnomo. Não dá pra misturar tudo de uma vez."),
+    ("Benício", "Primeiro a base: nitrogênio e dois rubídios. O resto eu descubro depois."),
+]
+
+#primeira vez na bancada sem ter lido o terminal ainda
+DIALOGO_BANCADA_SEM_PISTA = [
+    ("Benício", "Uma bancada de trabalho. Deve servir pra algo que a mesa de mistura não faz."),
+    ("Benício", "Talvez aquele alçapão leve a alguma pista de como usá-la."),
+]
+
+#dica do próximo passo, mostrada depois de craftar cada item (quando a mesa fecha)
+FALAS_CRAFT = {
+    "Ácido Sulfúrico": [
+        ("Benício", "Ácido sulfúrico pronto! Mas a porta pede algo mais estranho... isso deve servir pra outra coisa."),
+        ("Benício", "Acho que lembro de ter visto em algum lugar que tenho que fazer a base romeritana agora")
+        ("Benício", "tenho que misturar Nitrogênio, e dois Rubídios")
+    ],
+    "Base de Romeritana": [
+        ("Benício", "A base da Romeritana está pronta."),
+        ("Benício", "Agora o tênis: carbono pra sola, carbono de novo e um pouco de aldeído pra colar."),
+    ],
+    "Tênis de Corrida": [
+        ("Benício", "Um tênis de corrida! Agora a cabeça do gnomo..."),
+        ("Benício", "Carbono, sódio e cloro. Do que mais seria feita a cabeça de um gnomo?"),
+    ],
+    "Cabeça de Gnomo": [
+        ("Benício", "Uma cabeça de gnomo. Que nojo... mas é o que a receita pede."),
+        ("Benício", "Agora é só juntar o tênis com a cabeça."),
+    ],
+    "Tênis Gnômico": [
+        ("Benício", "O tênis ficou... gnômico. E estranhamente quente."),
+        ("Benício", "Falta só juntar ele com a base da Romeritana."),
+    ],
+    "Romeritana-67": [
+        ("Benício", "Romeritana-67 pronta!"),
+        ("Benício", "Agora é levar ela e o ácido sulfúrico até o zodíaco, na sala secreta."),
+        ("Benício", "Ahh, ainda preciso levar uma arma para o Super Jojo ir mais preparado"),
+        ("Benício", "Vou misturar dois Ferros com um Bromo para ver se consigo fazer uma"),
+    ],
+    "Arma do SuperJojo": [
+        ("Benício", "Parece uma arma de gelo... Deve ser a do Jojo. Guardo até ele acordar."),
+    ],
+    "Arma do SuperJojo (Jojo acordado)": [
+        ("Benício", "Pronto! Chegue perto do Jojo e aperte E pra entregar a arma."),
+    ],
+}

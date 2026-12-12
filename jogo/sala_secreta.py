@@ -50,7 +50,6 @@ class SalaSecreta(Map):
         self.obstaculos.append(self.camara.rect)
 
         self.escada = self.carregar_escada()
-        self.fonte_dica = None
 
     def carregar_escada(self):
         caminho = os.path.join(BASE_DIR, "assets", "objetos", "escada.png")
@@ -95,18 +94,16 @@ class SalaSecreta(Map):
         pygame.draw.rect(tela, (0, 200, 255), self.terminal, 2)
         pygame.draw.rect(tela, (255, 0, 255), self.zodiaco.area, 2)
 
-    def desenhar_dica(self, tela, jogador):
-        #mostra um [E] em cima do benicio quando ele está perto de algo que dá pra usar
-        no_zodiaco = self.ritual.estado == Ritual.AGUARDANDO and self.jogador_no_zodiaco(jogador)
+    def dica_atual(self, jogador):
+        #(retângulo, texto) do que dá pra usar perto do benicio, ou None.
+        #quem desenha a dica na tela é o game.py
+        if self.jogador_na_saida(jogador):
+            return self.saida[0], "[E] Subir pela escada"
 
-        if not (self.jogador_na_saida(jogador) or self.jogador_no_terminal(jogador) or no_zodiaco):
-            return
+        if self.jogador_no_terminal(jogador):
+            return self.terminal, "[E] Ler o terminal"
 
-        if self.fonte_dica is None:
-            self.fonte_dica = pygame.font.SysFont("arial", 16, bold=True)
+        if self.ritual.estado == Ritual.AGUARDANDO and self.jogador_no_zodiaco(jogador):
+            return self.zodiaco.area, "[E] Usar o zodíaco"
 
-        texto = self.fonte_dica.render("[E]", True, (255, 255, 255))
-        fundo = texto.get_rect(midbottom=(jogador.rect.centerx, jogador.rect.bottom - jogador.sprite_altura() - 6)).inflate(6, 4)
-        pygame.draw.rect(tela, (15, 12, 28), fundo, border_radius=3)
-        pygame.draw.rect(tela, (130, 100, 180), fundo, 1, border_radius=3)
-        tela.blit(texto, texto.get_rect(center=fundo.center))
+        return None

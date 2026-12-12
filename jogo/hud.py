@@ -23,7 +23,7 @@ class HUD:
         self.animando = False
         self.frame_atual = 0
         self.tempo_frame = 0
-        self.vida_anterior = 3
+        self.vida_anterior = 6
 
         self.inventario_hud = pygame.image.load(
             os.path.join(BASE_DIR, "assets", "hud", "inventarioHud.png")
@@ -45,8 +45,9 @@ class HUD:
         self.tamanho_icone = 48
 
         self.fonte_tempo = pygame.font.Font(None, 32)
+        self.fonte_diario = pygame.font.Font(None, 22)    
 
-    def desenhar(self, tela, jogador, tempo_restante):
+    def desenhar(self, tela, jogador, tempo_restante, diario_encontrado=False):
         minutos = int(tempo_restante // 60)
         segundos = int(tempo_restante % 60)
         texto_tempo = f"{minutos:02d}:{segundos:02d}"
@@ -76,7 +77,7 @@ class HUD:
                     self.animando = False
                     self.frame_atual = 0
 
-        for i in range(3):
+        for i in range(6):
             if i < int(jogador.vida):
                 imagem = self.frames[0]
             elif jogador.vida % 1 == 0.5 and i == int(jogador.vida):
@@ -103,3 +104,24 @@ class HUD:
             icone_y = (y_inventario + slot_y - self.tamanho_icone // 2)
 
             tela.blit(icone, (icone_x, icone_y))
+
+        if diario_encontrado:
+            self.desenhar_diario(tela, x_inventario, y_inventario)
+
+    def desenhar_diario(self, tela, x_inventario, y_inventario):
+        lado = 64
+        caixa = pygame.Rect(
+            x_inventario + self.inventario_largura + 8,
+            y_inventario + self.posicoes_slots[0][1] - lado // 2,
+            lado,
+            lado
+        )
+
+        pygame.draw.rect(tela, (20, 16, 30), caixa, border_radius=8)
+        pygame.draw.rect(tela, (130, 100, 180), caixa, 2, border_radius=8)
+
+        icone = obter_icone("diario", tamanho=48, reduzir=False)
+        tela.blit(icone, icone.get_rect(center=caixa.center))
+
+        texto = self.fonte_diario.render("[F1] Diário", True, (255, 255, 255))
+        tela.blit(texto, texto.get_rect(midtop=(caixa.centerx, caixa.bottom + 3)))    

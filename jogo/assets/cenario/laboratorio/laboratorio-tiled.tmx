@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="32" height="32" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="305">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="32" height="32" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="309">
  <layer id="1" name="mapa" width="32" height="32">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -229,6 +229,8 @@
   <object id="221" x="722.333" y="378.667" width="28.3333" height="22.6667"/>
   <object id="224" x="390.333" y="155.667" width="107.667" height="47"/>
   <object id="225" x="547" y="438" width="33.5" height="15.5"/>
+  <object id="307" x="431" y="880" width="73" height="143"/>
+  <object id="308" x="437" y="874.5" width="60.5" height="8"/>
  </objectgroup>
  <objectgroup id="9" name="alcapao">
   <object id="301" name="alcapao" x="881.75" y="788.25" width="39.75" height="37.25"/>
@@ -260,7 +262,6 @@
  <objectgroup id="7" name="estranheza">
   <object id="268" name="fenda" type="fenda" x="814.333" y="478" width="10" height="10"/>
   <object id="269" name="fenda" type="fenda" x="436" y="639.333" width="10" height="10"/>
-  <object id="270" name="fenda" type="fenda" x="158.667" y="420" width="10" height="10"/>
   <object id="271" name="fenda" type="fenda" x="125.333" y="175.333" width="10" height="10"/>
  </objectgroup>
  <objectgroup id="8" name="cogumelo" class="cogumelo">

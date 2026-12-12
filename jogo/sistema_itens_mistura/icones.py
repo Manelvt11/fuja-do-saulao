@@ -1,8 +1,12 @@
 import pygame
 import os
+import unicodedata
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA_ICONES = os.path.join(BASE_DIR, "assets", "itens", "icons")
+
+#pasta com os ícones do ritual (tênis, cabeça de gnomo, bases, ácido de estranheza...)
+PASTA_ITENS_RITUAL = os.path.join(BASE_DIR, "assets", "itens", "romerito_jojo_itens")
 
 #cache para evitar carregar e redimensionar a mesma imagem várias vezes durante o jogo
 _cache_icones = {}
@@ -36,6 +40,28 @@ ICONES_EXTRAS = {
     "Base de Romeritana": ("assets", "itens", "icons", "base_romeritana.png"),
     "Tênis Gnômico": ("assets", "itens", "icons", "tenis_gnomico.png"),
 }
+
+def _normalizar(texto):
+    #minúsculas, sem acento, espaço, "_" ou "-": "Tênis de Corrida" e "tenis_de_corrida" viram a mesma coisa
+    texto = unicodedata.normalize("NFD", texto)
+    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    return "".join(c for c in texto.lower() if c.isalnum())
+
+def _achar_na_pasta_ritual(nome):
+    #procura na pasta do ritual um .png cujo nome combine com o do item
+    #aceita também sem o "de": "Ácido de Estranheza" acha acidoEstranheza.png
+    if not os.path.isdir(PASTA_ITENS_RITUAL):
+        return None
+
+    candidatos = {_normalizar(nome), _normalizar(nome.replace(" de ", " "))}
+
+    for arquivo in os.listdir(PASTA_ITENS_RITUAL):
+        base, extensao = os.path.splitext(arquivo)
+
+        if extensao.lower() == ".png" and _normalizar(base) in candidatos:
+            return os.path.join(PASTA_ITENS_RITUAL, arquivo)
+
+    return None
 
 def _criar_icone_padrao(tamanho):
     #cria icone simples para itens que ainda não possuem imagem cadastrada
@@ -77,12 +103,20 @@ def obter_icone(nome, tamanho=40, reduzir=True):
     arquivo = MAPA_ARQUIVOS.get(nome)
     extra = ICONES_EXTRAS.get(nome)
 
-    if arquivo is None and extra is None:
+    #itens que não estão na lista da pasta de ícones: tenta a pasta do ritual primeiro
+    caminho_ritual = _achar_na_pasta_ritual(nome) if arquivo is None else None
+
+    if arquivo is None and extra is None and caminho_ritual is None:
         superficie = _criar_icone_padrao(tamanho)
 
     else:
-        caminho = os.path.join(PASTA_ICONES, arquivo) if arquivo is not None else os.path.join(BASE_DIR, *extra)
-
+        if caminho_ritual is not None:
+            caminho = caminho_ritual
+        elif arquivo is not None:
+            caminho = os.path.join(PASTA_ICONES, arquivo)
+        else:
+            caminho = os.path.join(BASE_DIR, *extra)
+        
         try:
             original = pygame.image.load(caminho).convert_alpha()
 

@@ -10,7 +10,7 @@ ESCALA_SPRITE = 0.24
 
 class MorcegoVampiroGigante(Personagem):
     def __init__(self, x, y):
-        super().__init__(x, y, 18, 12, 0.4)
+        super().__init__(x, y, 18, 12, 0.0)
         self.frame_largura = 170
         self.frame_altura = 256
         self.frames_por_linha = 6

@@ -15,8 +15,3 @@ class Porta(ObjetoMapa):
             game.iniciar_vitoria()
         else:
             game.dialogo.iniciar(DIALOGO_PORTA_TRANCADA)
-
-    def desenhar(self, tela):
-        import pygame
-        cor = (60, 60, 70) if self.trancada else (40, 200, 90)
-        pygame.draw.rect(tela, cor, self.rect)

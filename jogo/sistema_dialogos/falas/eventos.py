@@ -31,6 +31,7 @@ DIALOGO_JOJO_INVOCADO = [
     ("SuperJojo", "...Onde eu estou? Quanto tempo se passou?"),
     ("Benício", "Você é o Jojo? O que o Saulão fez com você?"),
     ("SuperJojo", "Congelou. Por anos. Estou fraco demais... preciso da minha arma pra voltar a ter força."),
+    ("SuperJojo", "Dois pedaços de ferro e uma gota de bromo, na bancada de trabalho. É só o que ela precisa."),
     ("Benício", "Vou procurar no laboratório. Fica perto de mim."),
 ]
 

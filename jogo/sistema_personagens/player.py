@@ -41,7 +41,7 @@ class Benício(Personagem):
         self.duracao_frame_pedra = 8
 
         #vida
-        self.vida = 3
+        self.vida = 6
         self.cooldown_dano = 0
 
         self.petrificado = False

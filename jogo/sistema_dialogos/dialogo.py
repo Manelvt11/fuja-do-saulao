@@ -86,7 +86,9 @@ class Dialogo:
 
         nome, texto = self.separar_fala(self.falas[self.indice_atual])
 
-        #etiqueta com o nome de quem fala
+        pygame.draw.rect(tela, (15, 12, 28), caixa, border_radius=10)
+        pygame.draw.rect(tela, (130, 100, 180), caixa, 2, border_radius=10)
+
         if nome:
             cor = CORES_NOME.get(nome, (255, 255, 255))
             img_nome = self.fonte_nome.render(nome, True, cor)
@@ -95,10 +97,6 @@ class Dialogo:
             pygame.draw.rect(tela, cor, etiqueta, 2, border_radius=8)
             tela.blit(img_nome, img_nome.get_rect(center=etiqueta.center))
 
-        pygame.draw.rect(tela, (15, 12, 28), caixa, border_radius=10)
-        pygame.draw.rect(tela, (130, 100, 180), caixa, 2, border_radius=10)
-
-        #o layout usa a fala inteira (as linhas não "pulam" enquanto digita)
         linhas = self.quebrar_linhas(texto, caixa.width - 40)
         restante = self.letras_visiveis(texto)
 

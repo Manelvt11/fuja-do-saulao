@@ -162,6 +162,9 @@ class MesaMistura(ObjetoMapa):
         novo_item = ItemResultado(resultado_nome)
 
         self.jogador_ref.inventario.adicionar_item(novo_item)
+        #avisa o jogo: ele mostra a dica do próximo passo quando a mesa fechar
+        if self.game_ref is not None and hasattr(self.game_ref, "ao_craftar"):
+            self.game_ref.ao_craftar(resultado_nome)
 
         #mensagem
         mensagem = f"Você criou: {resultado_nome}!"
